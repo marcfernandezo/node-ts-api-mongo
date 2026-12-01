@@ -1,8 +1,8 @@
-interface IIncident {
+export interface IIncident {
   id: number;
   title: string;
   priority: Priority;
   resolved: boolean;
 }
 
-type Priority = "low" | "high";
+export type Priority = "low" | "high";
