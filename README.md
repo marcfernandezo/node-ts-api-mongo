@@ -81,7 +81,3 @@ Comprobaciones adicionales:
 4. El servicio busca con `findByTitle` si ya existe una incidencia con ese título, sin distinguir mayúsculas. Si existe, lanza `HttpError(409)` y no se modifica el array.
 5. El repositorio crea la incidencia con el siguiente `id` del contador y `resolved: false`, y la añade al array.
 6. El controlador responde 201 con `{"data": incidencia}`. Si algo falla, pasa el error con `next(error)` y el middleware responde con `{"error": ...}` y el estado de la clase `HttpError`.
-
-## Cambio a MongoDB
-
-Solo habría que cambiar la capa de **repositorio**: el array y el contador se sustituirían por un modelo de Mongoose (`find`, `findById`, `findOne`, `create`). Como esas operaciones son asíncronas, el servicio y el controlador tendrían que pasar a `async/await`, pero su lógica seguiría siendo la misma. Las rutas no cambiarían. El tipo de `id` también cambiaría, porque Mongo usa `ObjectId` en lugar de un número.
