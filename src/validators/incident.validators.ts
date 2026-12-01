@@ -1,16 +1,36 @@
-import type { IIncident } from '../interfaces/incident.interfaces';
+import type {
+  CreateIncidentInput,
+  Priority,
+} from '../interfaces/incident.interface.js';
+import { HttpError } from '../utils/http-error.js';
 
-export const validateIncident = (incident: IIncident) => {
-  if (!incident.title) {
-    throw new Error('Title is required');
+function isPriority(value: unknown): value is Priority {
+  return value === 'low' || value === 'high';
+}
+
+export function parseId(value: string): number {
+  // Solo dígitos y sin ceros delante: descarta "abc", "1.5", "-1", "0"...
+  if (!/^[1-9]\d*$/.test(value)) {
+    throw new HttpError(400, 'El id debe ser un entero positivo');
   }
-  if (!incident.priority) {
-    throw new Error('Priority is required');
+  return Number(value);
+}
+
+export function parseCreateIncident(body: unknown): CreateIncidentInput {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    throw new HttpError(400, 'El body debe ser un objeto JSON');
   }
-  if (!incident.resolved) {
-    throw new Error('Resolved is required');
+
+  const { title, priority } = body as Record<string, unknown>;
+
+  if (typeof title !== 'string' || title.trim() === '') {
+    throw new HttpError(400, 'El título es obligatorio y no puede estar vacío');
   }
-  if (incident.priority !== 'low' && incident.priority !== 'high') {
-    throw new Error('Priority must be either low or high');
+
+  if (!isPriority(priority)) {
+    throw new HttpError(400, 'La prioridad debe ser low o high');
   }
-};
+
+  // Solo se copian title y priority, el resto de campos se ignoran
+  return { title: title.trim(), priority };
+}

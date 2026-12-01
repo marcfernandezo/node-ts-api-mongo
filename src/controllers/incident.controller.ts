@@ -1,30 +1,47 @@
-import type { Request, Response } from 'express';
-import type { IIncident } from '../interfaces/incident.interfaces';
-import * as incidentService from '../services/incident.service';
+import type { NextFunction, Request, Response } from 'express';
+import * as incidentService from '../services/incident.service.js';
+import {
+  parseCreateIncident,
+  parseId,
+} from '../validators/incident.validators.js';
 
-export function getIncidents(_req: Request, res: Response): void {
-  const incidents = incidentService.listIncidents();
-  res.status(200).json({ data: incidents });
-}
-
-export function getIncidentById(req: Request, res: Response): void {
-  const id = Number(req.params.id);
-  const incident = incidentService.getIncident(id);
-
-  if (!incident) {
-    res.status(404).json({ message: 'Incident not found' });
-    return;
+export function getIncidents(
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  try {
+    const incidents = incidentService.listIncidents();
+    res.status(200).json({ data: incidents });
+  } catch (error) {
+    next(error);
   }
-
-  res.status(200).json({ data: incident });
 }
 
-export function createIncident(req: Request, res: Response): void {
-  const { title, priority, resolved } = req.body as Omit<IIncident, 'id'>;
-  const incident = incidentService.createIncident({
-    title,
-    priority,
-    resolved,
-  });
-  res.status(201).json({ data: incident });
+export function getIncidentById(
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+): void {
+  try {
+    const id = parseId(req.params.id);
+    const incident = incidentService.getIncident(id);
+    res.status(200).json({ data: incident });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export function createIncident(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  try {
+    const input = parseCreateIncident(req.body);
+    const incident = incidentService.createIncident(input);
+    res.status(201).json({ data: incident });
+  } catch (error) {
+    next(error);
+  }
 }

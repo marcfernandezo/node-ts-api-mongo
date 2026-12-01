@@ -1,11 +1,7 @@
-import app from "./app"
+import app from './app.js';
 
 const PORT = process.env.PORT || 3000;
 
-async function start() {
-  app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-  })
-}
-
-start();
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});

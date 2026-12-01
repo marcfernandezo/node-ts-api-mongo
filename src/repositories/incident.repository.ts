@@ -1,4 +1,7 @@
-import type { IIncident } from '../interfaces/incident.interfaces';
+import type {
+  CreateIncidentInput,
+  IIncident,
+} from '../interfaces/incident.interface.js';
 
 const incidents: IIncident[] = [
   {
@@ -21,13 +24,27 @@ export function findAll(): IIncident[] {
   return incidents;
 }
 
-export function findById(id: number): IIncident | undefined {
-  return incidents.find((incident) => incident.id === id);
+export function findById(id: number): IIncident | null {
+  return incidents.find((incident) => incident.id === id) ?? null;
 }
 
-export function create(input: Omit<IIncident, 'id'>): IIncident {
-  const incident: IIncident = { id: nextId, ...input };
-  nextId += 1;
+export function findByTitle(title: string): IIncident | null {
+  const normalized = title.trim().toLowerCase();
+  return (
+    incidents.find(
+      (incident) => incident.title.trim().toLowerCase() === normalized
+    ) ?? null
+  );
+}
+
+export function create(input: CreateIncidentInput): IIncident {
+  const incident: IIncident = {
+    id: nextId,
+    title: input.title,
+    priority: input.priority,
+    resolved: false,
+  };
+  nextId++;
   incidents.push(incident);
   return incident;
 }

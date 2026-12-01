@@ -3,7 +3,7 @@ import {
   createIncident,
   getIncidentById,
   getIncidents,
-} from '../controllers/incident.controller';
+} from '../controllers/incident.controller.js';
 
 const router = Router();
 
